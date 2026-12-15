@@ -1,2 +1,533 @@
 # Google App Engine generated folder
 appengine-generated/
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Método Caixa Blindado — App Financeiro</title>
+  <style>
+    :root {
+      --navy: #1f3864;
+      --dark: #2d2d2d;
+      --purple: #5e35b1;
+      --teal: #00695c;
+      --green: #1b5e20;
+      --orange: #e65100;
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --border: #dfe3ea;
+      --muted: #64748b;
+      --input-bg: #fff8dc;
+      --soft-green: #d9ead3;
+      --soft-orange: #fce4d6;
+      --soft-blue: #d6e4f7;
+    }
+
+    * { box-sizing: border-box; font-family: "Segoe UI", Roboto, Arial, sans-serif; }
+    body { margin: 0; background: var(--bg); color: #1e293b; }
+
+    header {
+      background: var(--navy);
+      color: #fff;
+      padding: 16px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    header h1 { margin: 0; font-size: 1.25rem; letter-spacing: .5px; }
+    header small { opacity: .85; display: block; font-size: .8rem; }
+
+    .top-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .btn {
+      border: none; border-radius: 6px; padding: 9px 14px;
+      font-weight: 600; cursor: pointer; font-size: .85rem; transition: .15s;
+    }
+    .btn:hover { filter: brightness(1.06); }
+    .btn-save { background: #16a34a; color: #fff; }
+    .btn-new { background: #2563eb; color: #fff; }
+    .btn-outline { background: rgba(255,255,255,.15); color: #fff; }
+    .btn-danger { background: #dc2626; color: #fff; }
+    .btn-sm { padding: 5px 10px; font-size: .78rem; }
+
+    .tabs {
+      display: flex;
+      background: #fff;
+      border-bottom: 2px solid var(--border);
+      padding: 0 16px;
+      gap: 4px;
+      overflow-x: auto;
+    }
+    .tab-btn {
+      background: none; border: none; padding: 14px 18px;
+      font-weight: 600; color: var(--muted); cursor: pointer;
+      border-bottom: 3px solid transparent; white-space: nowrap;
+    }
+    .tab-btn.active { color: var(--navy); border-bottom-color: var(--navy); }
+
+    main { max-width: 1120px; margin: 20px auto; padding: 0 16px 40px; }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    .summary-bar {
+      background: #fff; border: 1px solid var(--border); border-radius: 10px;
+      padding: 14px 18px; margin-bottom: 18px;
+      display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: space-between;
+    }
+    .month-picker { display: flex; align-items: center; gap: 10px; }
+    .month-picker input {
+      padding: 7px 10px; border: 1px solid var(--border); border-radius: 6px;
+      background: var(--input-bg); font-weight: 600;
+    }
+    .quick-stats { display: flex; flex-wrap: wrap; gap: 18px; }
+    .stat-pill { font-size: .9rem; }
+    .stat-pill strong { display: block; font-size: 1.05rem; }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 18px; }
+
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 10px; overflow: hidden; margin-bottom: 18px;
+      box-shadow: 0 1px 3px rgba(0,0,0,.04);
+    }
+    .card-header {
+      padding: 11px 16px; color: #fff; font-weight: 700; font-size: .92rem;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .bg-navy { background: var(--navy); }
+    .bg-dark { background: var(--dark); }
+    .bg-purple { background: var(--purple); }
+    .bg-teal { background: var(--teal); }
+    .bg-green { background: var(--green); }
+    .bg-orange { background: var(--orange); }
+
+    table { width: 100%; border-collapse: collapse; font-size: .88rem; }
+    th, td { padding: 8px 12px; border-bottom: 1px solid #eef1f5; text-align: left; }
+    th { background: #f8fafc; color: #475569; font-size: .78rem; text-transform: uppercase; }
+    td.num, th.num { text-align: right; white-space: nowrap; }
+
+    input.money-input, input.rate-input {
+      width: 120px; padding: 6px 8px; text-align: right;
+      border: 1px solid #cbd5e1; border-radius: 5px;
+      background: var(--input-bg); font-weight: 600; font-size: .88rem;
+    }
+    input.rate-input { width: 85px; }
+
+    tr.total-row td { background: var(--soft-orange); font-weight: 700; }
+    tr.highlight-green td { background: var(--soft-green); font-weight: 700; }
+    tr.highlight-blue td { background: var(--soft-blue); }
+
+    .tag-nubank { border-left: 5px solid #9900ff; }
+    .tag-neon { border-left: 5px solid #00cccc; }
+    .tag-mp { border-left: 5px solid #00bcff; }
+
+    .badge {
+      display: inline-block; padding: 3px 8px; border-radius: 999px;
+      font-size: .75rem; font-weight: 700;
+    }
+    .badge-ok { background: #dcfce7; color: #166534; }
+    .badge-warn { background: #fef9c3; color: #854d0e; }
+    .badge-bad { background: #fee2e2; color: #991b1b; }
+
+    .status-banner {
+      padding: 12px 16px; border-radius: 8px; font-weight: 700; text-align: center;
+      margin-top: 10px;
+    }
+    .empty-state { padding: 32px; text-align: center; color: var(--muted); }
+    .toast {
+      position: fixed; bottom: 20px; right: 20px; background: #0f172a; color: #fff;
+      padding: 10px 16px; border-radius: 8px; font-size: .88rem; opacity: 0;
+      pointer-events: none; transition: opacity .25s; z-index: 999;
+    }
+    .toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>MÉTODO CAIXA BLINDADO</h1>
+    <small>Controle Financeiro Pessoal &amp; Inteligência Financeira</small>
+  </div>
+  <div class="top-actions">
+    <button class="btn btn-save" onclick="registrarMesAtual()">💾 Registrar Mês no Histórico</button>
+    <button class="btn btn-new" onclick="novoMes()">🆕 Novo Mês (Zerar)</button>
+    <button class="btn btn-outline" onclick="exportarBackup()">⬇ Exportar JSON</button>
+    <label class="btn btn-outline" style="cursor:pointer;">
+      ⬆ Importar JSON <input type="file" accept=".json" style="display:none" onchange="importarBackup(event)">
+    </label>
+  </div>
+</header>
+
+<nav class="tabs">
+  <button class="tab-btn active" onclick="openTab('tab-controle', this)">1. Controle Financeiro</button>
+  <button class="tab-btn" onclick="openTab('tab-inteligencia', this)">2. Inteligência Financeira</button>
+  <button class="tab-btn" onclick="openTab('tab-historico', this)">3. Meses Registrados (<span id="count-meses">0</span>)</button>
+</nav>
+
+<main>
+  <!-- Barra superior do mês atual -->
+  <div class="summary-bar">
+    <div class="month-picker">
+      <label for="mes-ref"><strong>Mês de Referência:</strong></label>
+      <input type="month" id="mes-ref" onchange="atualizarMesRef(this.value)" />
+    </div>
+    <div class="quick-stats">
+      <div class="stat-pill">Entradas <strong id="top-renda">R$ 0,00</strong></div>
+      <div class="stat-pill">Despesas <strong id="top-despesas">R$ 0,00</strong></div>
+      <div class="stat-pill">Saldo <strong id="top-saldo">R$ 0,00</strong></div>
+      <div class="stat-pill">Score <strong id="top-score">0 / 100</strong></div>
+    </div>
+  </div>
+
+  <!-- ABA 1: CONTROLE FINANCEIRO -->
+  <section id="tab-controle" class="tab-panel active">
+    <div class="grid-2">
+      <!-- ENTRADAS -->
+      <div class="card">
+        <div class="card-header bg-navy"><span>ENTRADAS (RECEITAS)</span><span>Valor (R$)</span></div>
+        <table>
+          <tbody id="tbody-entradas"></tbody>
+          <tfoot>
+            <tr class="highlight-green">
+              <td>TOTAL DE ENTRADAS</td>
+              <td class="num" id="total-entradas">R$ 0,00</td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+
+      <!-- RESUMO E METAS -->
+      <div>
+        <div class="card">
+          <div class="card-header bg-navy"><span>RESUMO GERAL DO MÊS</span><span>% Renda</span></div>
+          <table>
+            <tbody id="tbody-resumo"></tbody>
+          </table>
+          <div style="padding: 0 12px 12px;">
+            <div id="status-mes" class="status-banner"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header bg-dark"><span>METAS DE SEGURANÇA</span><span>Referência</span></div>
+          <table>
+            <tbody id="tbody-metas"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <!-- ESSENCIAIS -->
+      <div class="card">
+        <div class="card-header bg-dark"><span>DESPESAS ESSENCIAIS</span><span>Valor / % Renda</span></div>
+        <table>
+          <thead><tr><th>Item</th><th class="num">Valor</th><th class="num">% Renda</th></tr></thead>
+          <tbody id="tbody-essenciais"></tbody>
+          <tfoot>
+            <tr class="total-row">
+              <td>TOTAL ESSENCIAIS</td>
+              <td class="num" id="total-essenciais">R$ 0,00</td>
+              <td class="num" id="pct-essenciais">0,0%</td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+
+      <!-- NÃO ESSENCIAIS -->
+      <div class="card">
+        <div class="card-header bg-dark"><span>DESPESAS NÃO ESSENCIAIS</span><span>Valor / % Renda</span></div>
+        <table>
+          <thead><tr><th>Item</th><th class="num">Valor</th><th class="num">% Renda</th></tr></thead>
+          <tbody id="tbody-nao-essenciais"></tbody>
+          <tfoot>
+            <tr class="total-row">
+              <td>TOTAL NÃO ESSENCIAIS</td>
+              <td class="num" id="total-nao-essenciais">R$ 0,00</td>
+              <td class="num" id="pct-nao-essenciais">0,0%</td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ABA 2: INTELIGÊNCIA FINANCEIRA -->
+  <section id="tab-inteligencia" class="tab-panel">
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-header bg-purple"><span>1. INDICADOR DE COMPORTAMENTO</span><span>Resultado / Ação</span></div>
+        <table><tbody id="tbody-comportamento"></tbody></table>
+      </div>
+
+      <div class="card">
+        <div class="card-header bg-teal"><span>2. PROJEÇÃO FUTURA</span><span>Simulação</span></div>
+        <table>
+          <tbody>
+            <tr>
+              <td>Taxa de Rendimento Mensal (%)</td>
+              <td class="num"><input type="number" step="0.1" min="0" id="taxa-mensal" class="rate-input" onchange="atualizarTaxa(this.value)"> %</td>
+              <td>Ex: 0.5% CDB / 1.0% RV</td>
+            </tr>
+          </tbody>
+          <tbody id="tbody-projecao"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-header bg-green"><span>3. SCORE FINANCEIRO PESSOAL (0 – 100 pts)</span><span>Pontuação</span></div>
+        <table><tbody id="tbody-score"></tbody></table>
+      </div>
+
+      <div class="card">
+        <div class="card-header bg-orange"><span>4. DECISÃO AUTOMÁTICA — ALERTAS E CORTES</span><span>Ação</span></div>
+        <table><tbody id="tbody-decisao"></tbody></table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ABA 3: MESES REGISTRADOS -->
+  <section id="tab-historico" class="tab-panel">
+    <div class="card">
+      <div class="card-header bg-navy">
+        <span>HISTÓRICO DE MESES FECHADOS</span>
+        <span id="acumulado-saldo">Saldo Acumulado: R$ 0,00</span>
+      </div>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>Mês</th>
+              <th class="num">Entradas</th>
+              <th class="num">Essenciais</th>
+              <th class="num">Não Essenciais</th>
+              <th class="num">Investido</th>
+              <th class="num">Saldo</th>
+              <th class="num">Score</th>
+              <th>Perfil / Status</th>
+              <th class="num">Ações</th>
+            </tr>
+          </thead>
+          <tbody id="tbody-historico"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div id="toast" class="toast"></div>
+
+<script>
+  const CATEGORIAS = {
+    entradas: [
+      { id: "salario", label: "Salário Líquido" },
+      { id: "va", label: "Vale-Alimentação" },
+      { id: "vr", label: "Vale-Refeição" },
+      { id: "freelance", label: "Freelance / Contratos" },
+      { id: "comissoes", label: "Comissões / Bônus" },
+      { id: "passiva", label: "Renda Passiva / Digital" },
+      { id: "outras_ent", label: "Outras Entradas" }
+    ],
+    essenciais: [
+      { id: "moradia", label: "Moradia (Aluguel / Financ.)" },
+      { id: "condominio", label: "Condomínio" },
+      { id: "supermercado", label: "Supermercado" },
+      { id: "agua", label: "Água" },
+      { id: "luz", label: "Luz" },
+      { id: "gas", label: "Gás" },
+      { id: "iptu", label: "IPTU / IPVA" },
+      { id: "saude", label: "Plano de Saúde" },
+      { id: "seguro", label: "Seguro de Vida" },
+      { id: "internet", label: "Internet" },
+      { id: "telefonia", label: "Telefonia" },
+      { id: "transporte", label: "Transporte / Combustível" },
+      { id: "investimentos", label: "Investimentos (Obrigatório!)" }
+    ],
+    naoEssenciais: [
+      { id: "nubank", label: "CRÉDITO NUBANK", cls: "tag-nubank" },
+      { id: "neon", label: "CRÉDITO NEON", cls: "tag-neon" },
+      { id: "mercadopago", label: "CRÉDITO MERCADO PAGO", cls: "tag-mp" },
+      { id: "assinaturas", label: "Assinaturas Digitais" },
+      { id: "delivery", label: "Alimentação Fora / Delivery" },
+      { id: "lazer", label: "Lazer / Entretenimento" },
+      { id: "roupas", label: "Roupas / Acessórios" },
+      { id: "taxas", label: "Banco / Taxas" },
+      { id: "outros_ne", label: "Outros" }
+    ]
+  };
+
+  const STORAGE_CURRENT = "caixa_blindado_atual_v1";
+  const STORAGE_HISTORY = "caixa_blindado_historico_v1";
+
+  const ESTADO_INICIAL_PLANILHA = {
+    mesRef: "2026-06",
+    taxaMensalPct: 0.5,
+    valores: {
+      salario: 1650, outras_ent: 450,
+      internet: 95, telefonia: 70, investimentos: 70,
+      nubank: 436.75, neon: 38.66, mercadopago: 74, outros_ne: 322
+    }
+  };
+
+  let state = carregarEstadoAtual();
+  let historico = carregarHistorico();
+
+  function carregarEstadoAtual() {
+    try {
+      const saved = localStorage.getItem(STORAGE_CURRENT);
+      if (saved) return JSON.parse(saved);
+    } catch {}
+    return structuredClone(ESTADO_INICIAL_PLANILHA);
+  }
+
+  function carregarHistorico() {
+    try {
+      const saved = localStorage.getItem(STORAGE_HISTORY);
+      if (saved) return JSON.parse(saved);
+    } catch {}
+    return [];
+  }
+
+  function salvarLocal() {
+    localStorage.setItem(STORAGE_CURRENT, JSON.stringify(state));
+    localStorage.setItem(STORAGE_HISTORY, JSON.stringify(historico));
+  }
+
+  const fmtBRL = (v) => (isFinite(v) ? v : 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+  const fmtPct = (v) => `${((isFinite(v) ? v : 0) * 100).toFixed(1)}%`;
+  const val = (id) => Number(state.valores[id] || 0);
+
+  function formatarMesLabel(ym) {
+    if (!ym || !ym.includes("-")) return ym || "-";
+    const [y, m] = ym.split("-");
+    const meses = ["Jan", "Fev", "Mar", "Abr", "Mai", "Jun", "Jul", "Ago", "Set", "Out", "Nov", "Dez"];
+    return `${meses[Number(m) - 1] || m}/${y}`;
+  }
+
+  function calcularTudo() {
+    const totalEntradas = CATEGORIAS.entradas.reduce((s, i) => s + val(i.id), 0);
+    const totalEssenciais = CATEGORIAS.essenciais.reduce((s, i) => s + val(i.id), 0);
+    const totalNaoEssenciais = CATEGORIAS.naoEssenciais.reduce((s, i) => s + val(i.id), 0);
+    const investAtual = val("investimentos");
+    const totalDespesas = totalEssenciais + totalNaoEssenciais;
+    const saldo = totalEntradas - totalDespesas;
+
+    const reservaIdeal = totalEssenciais * 6;
+    const investIdeal = totalEntradas * 0.2;
+    const limEssenciais = totalEntradas * 0.5;
+    const limNaoEssenciais = totalEntradas * 0.3;
+    const mesesReservaInvest = investAtual > 0 ? reservaIdeal / investAtual : null;
+
+    // Indicadores
+    const pctFixo = totalDespesas > 0 ? totalEssenciais / totalDespesas : 0;
+    const pctVar = totalDespesas > 0 ? totalNaoEssenciais / totalDespesas : 0;
+    const pctInvRenda = totalEntradas > 0 ? investAtual / totalEntradas : 0;
+    const pctConsumo = totalEntradas > 0 ? totalDespesas / totalEntradas : 0;
+    const pctSobra = totalEntradas > 0 ? saldo / totalEntradas : 0;
+
+    // Projeção
+    const r = (Number(state.taxaMensalPct) || 0) / 100;
+    const fv = (pmt, n) => {
+      if (pmt <= 0) return null;
+      if (r === 0) return pmt * n;
+      return pmt * ((Math.pow(1 + r, n) - 1) / r);
+    };
+    const proj3 = fv(saldo, 3);
+    const proj6 = fv(saldo, 6);
+    const proj12 = fv(saldo, 12);
+    const mesesReservaSaldo = saldo > 0 ? Math.ceil(reservaIdeal / saldo) : null;
+    const patrimonio12 = saldo > 0 ? proj12 + (investAtual * 12 * Math.pow(1 + r, 6)) : null;
+
+    // Score
+    let pts1 = 0, txt1 = "—";
+    if (totalEntradas > 0) {
+      if (pctInvRenda >= 0.2) { pts1 = 25; txt1 = "SIM (+25 pts)"; }
+      else if (pctInvRenda >= 0.1) { pts1 = 12; txt1 = "PARCIAL (+12 pts)"; }
+      else { pts1 = 0; txt1 = "NÃO (+0 pts)"; }
+    }
+
+    let pts2 = 0, txt2 = "—";
+    if (totalEntradas > 0) {
+      const p = totalEssenciais / totalEntradas;
+      if (p <= 0.5) { pts2 = 25; txt2 = "SIM (+25 pts)"; }
+      else if (p <= 0.65) { pts2 = 12; txt2 = "PARCIAL (+12 pts)"; }
+      else { pts2 = 0; txt2 = "NÃO (+0 pts)"; }
+    }
+
+    let pts3 = 0, txt3 = "—";
+    if (totalEntradas > 0) {
+      const p = totalNaoEssenciais / totalEntradas;
+      if (p <= 0.3) { pts3 = 25; txt3 = "SIM (+25 pts)"; }
+      else if (p <= 0.45) { pts3 = 12; txt3 = "PARCIAL (+12 pts)"; }
+      else { pts3 = 0; txt3 = "NÃO (+0 pts)"; }
+    }
+
+    let pts4 = 0, txt4 = "NÃO (+0 pts)";
+    if (saldo > 0 && totalEntradas > 0) {
+      if (pctSobra >= 0.2) { pts4 = 25; txt4 = "SIM (+25 pts)"; }
+      else if (pctSobra >= 0.1) { pts4 = 12; txt4 = "PARCIAL (+12 pts)"; }
+      else { pts4 = 5; txt4 = "POUCO (+5 pts)"; }
+    }
+
+    const scoreTotal = pts1 + pts2 + pts3 + pts4;
+
+    return {
+      totalEntradas, totalEssenciais, totalNaoEssenciais, investAtual, totalDespesas, saldo,
+      reservaIdeal, investIdeal, limEssenciais, limNaoEssenciais, mesesReservaInvest,
+      pctFixo, pctVar, pctInvRenda, pctConsumo, pctSobra,
+      proj3, proj6, proj12, mesesReservaSaldo, patrimonio12,
+      pts1, txt1, pts2, txt2, pts3, txt3, pts4, txt4, scoreTotal
+    };
+  }
+
+  function renderInputs() {
+    document.getElementById("mes-ref").value = state.mesRef;
+    document.getElementById("taxa-mensal").value = state.taxaMensalPct;
+
+    document.getElementById("tbody-entradas").innerHTML = CATEGORIAS.entradas.map(item => `
+      <tr>
+        <td>${item.label}</td>
+        <td class="num">
+          <input type="number" step="0.01" min="0" class="money-input"
+            value="${val(item.id) || ""}" placeholder="0,00"
+            oninput="atualizarValor('${item.id}', this.value)">
+        </td>
+      </tr>
+    `).join("");
+
+    document.getElementById("tbody-essenciais").innerHTML = CATEGORIAS.essenciais.map(item => `
+      <tr>
+        <td>${item.label}</td>
+        <td class="num">
+          <input type="number" step="0.01" min="0" class="money-input"
+            value="${val(item.id) || ""}" placeholder="0,00"
+            oninput="atualizarValor('${item.id}', this.value)">
+        </td>
+        <td class="num" id="pct-${item.id}">0,0%</td>
+      </tr>
+    `).join("");
+
+    document.getElementById("tbody-nao-essenciais").innerHTML = CATEGORIAS.naoEssenciais.map(item => `
+      <tr class="${item.cls || ""}">
+        <td>${item.label}</td>
+        <td class="num">
+          <input type="number" step="0.01" min="0" class="money-input"
+            value="${val(item.id) || ""}" placeholder="0,00"
+            oninput="atualizarValor('${item.id}', this.value)">
+        </td>
+        <td class="num" id="pct-${item.id}">0,0%</td>
+      </tr>
+    `).join("");
+  }
+
+  function renderCalculos() {
+    const c = calcularTudo();
+
+    // Topo
+    document.getElementById("top-renda").textContent = fmtBRL(c.totalEntradas);
+    document.getElementById("top-despesas").textContent = f
